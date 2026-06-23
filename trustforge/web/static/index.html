@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrustForge Security Hub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Vanilla CSS Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation Header -->
+        <header class="glass-header">
+            <div class="brand">
+                <span class="logo-icon">🛡️</span>
+                <div class="brand-text">
+                    <h1>TrustForge</h1>
+                    <span class="subtitle">Multi-Agent Safety Auditor</span>
+                </div>
+            </div>
+            
+            <div class="system-status">
+                <div class="status-item" id="workspace-indicator">
+                    <span class="status-label">Workspace:</span>
+                    <span class="status-value" id="workspace-path">Loading...</span>
+                </div>
+                <div class="status-item" id="llm-indicator">
+                    <span class="status-dot yellow" id="status-dot"></span>
+                    <span class="status-label">ADK Hybrid Verification:</span>
+                    <span class="status-value" id="llm-status">Checking...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace Layout -->
+        <main class="main-content">
+            <!-- Left Side: Config & Quick Scans -->
+            <section class="left-column">
+                <div class="card glass-card config-card">
+                    <h2 class="section-title">New Security Scan</h2>
+                    <form id="scan-form">
+                        <div class="form-group">
+                            <label for="target-path">Target File or Directory Path</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="target-path" placeholder="e.g. ./test_vulnerable_app" value="./test_vulnerable_app" required>
+                            </div>
+                        </div>
+
+                        <div class="checkbox-group">
+                            <label class="switch-container">
+                                <input type="checkbox" id="use-llm" checked>
+                                <span class="slider"></span>
+                                <span class="checkbox-label">Use ADK Agent Verification (LLM Hybrid)</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-glow" id="start-scan-btn">
+                            <span class="btn-text">Initiate Security Audit</span>
+                            <span class="btn-loader hidden"></span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card glass-card quick-scans-card">
+                    <h3 class="card-subtitle">Quick Access Scans</h3>
+                    <div class="quick-links">
+                        <button class="quick-link-btn" data-path="./test_vulnerable_app">
+                            <span class="link-icon">📁</span>
+                            <span class="link-name">Vulnerable App Testbed</span>
+                        </button>
+                        <button class="quick-link-btn" data-path=".">
+                            <span class="link-icon">💼</span>
+                            <span class="link-name">Root Project Workspace</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Scan History -->
+                <div class="card glass-card history-card">
+                    <h3 class="card-subtitle">Recent Scan History</h3>
+                    <ul class="history-list" id="history-list">
+                        <li class="history-empty">No recent scans found</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Right Side: Scanning State or Results Dashboard -->
+            <section class="right-column">
+                <!-- Welcome/Landing State -->
+                <div class="card glass-card hero-welcome" id="welcome-state">
+                    <div class="welcome-content">
+                        <div class="hero-shield">🛡️</div>
+                        <h2>Audit Pre-Deployment Vibe-Coded Codebases</h2>
+                        <p>TrustForge orchestrates a collaborative team of specialized AI agents built on top of Google's Agent Development Kit (ADK). Ensure safety, prevent secrets leaks, block code injections, and evaluate deployment configurations before going to production.</p>
+                        <div class="features-grid">
+                            <div class="feat-item">
+                                <span class="feat-icon">🔑</span>
+                                <h4>Secret Scanner</h4>
+                                <p>Redacts & flags hardcoded credentials & API keys.</p>
+                            </div>
+                            <div class="feat-item">
+                                <span class="feat-icon">💻</span>
+                                <h4>Code Security</h4>
+                                <p>Detects RCE, commands injections, and SQL injections.</p>
+                            </div>
+                            <div class="feat-item">
+                                <span class="feat-icon">📦</span>
+                                <h4>Dependencies</h4>
+                                <p>Validates package existence and flags hallucinations.</p>
+                            </div>
+                            <div class="feat-item">
+                                <span class="feat-icon">🐳</span>
+                                <h4>Deploy Config</h4>
+                                <p>Checks Docker containers for root access & port safety.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scanning Progress State -->
+                <div class="card glass-card scanning-state hidden" id="scanning-state">
+                    <div class="scanning-loader">
+                        <div class="spinner-container">
+                            <div class="scanner-glowing-ring"></div>
+                            <div class="scanner-shield">🛡️</div>
+                        </div>
+                        <h3>Security Audit In Progress...</h3>
+                        <p class="scanning-status-text" id="scanning-progress-msg">Orchestrating agents and analyzing target files...</p>
+                    </div>
+
+                    <!-- Visual Agents Timeline -->
+                    <div class="agents-timeline">
+                        <div class="agent-node" id="agent-orchestrator">
+                            <div class="agent-avatar">🤖</div>
+                            <div class="agent-info">
+                                <h5>Orchestrator</h5>
+                                <span>Coordinating findings</span>
+                            </div>
+                            <div class="agent-status-indicator"><span class="pulse-indicator pending"></span></div>
+                        </div>
+                        <div class="agent-node" id="agent-secret">
+                            <div class="agent-avatar">🔑</div>
+                            <div class="agent-info">
+                                <h5>SecretScanner</h5>
+                                <span>Scanning credentials</span>
+                            </div>
+                            <div class="agent-status-indicator"><span class="pulse-indicator pending"></span></div>
+                        </div>
+                        <div class="agent-node" id="agent-code">
+                            <div class="agent-avatar">💻</div>
+                            <div class="agent-info">
+                                <h5>CodeSecurity</h5>
+                                <span>Evaluating AST safety</span>
+                            </div>
+                            <div class="agent-status-indicator"><span class="pulse-indicator pending"></span></div>
+                        </div>
+                        <div class="agent-node" id="agent-dep">
+                            <div class="agent-avatar">📦</div>
+                            <div class="agent-info">
+                                <h5>DependencyAuditor</h5>
+                                <span>Verifying registries</span>
+                            </div>
+                            <div class="agent-status-indicator"><span class="pulse-indicator pending"></span></div>
+                        </div>
+                        <div class="agent-node" id="agent-doc">
+                            <div class="agent-avatar">📝</div>
+                            <div class="agent-info">
+                                <h5>DocQuality</h5>
+                                <span>Checking install setup</span>
+                            </div>
+                            <div class="agent-status-indicator"><span class="pulse-indicator pending"></span></div>
+                        </div>
+                        <div class="agent-node" id="agent-deploy">
+                            <div class="agent-avatar">🐳</div>
+                            <div class="agent-info">
+                                <h5>DeployConfig</h5>
+                                <span>Auditing container files</span>
+                            </div>
+                            <div class="agent-status-indicator"><span class="pulse-indicator pending"></span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scan Results State -->
+                <div class="results-dashboard hidden" id="results-state">
+                    <!-- Dashboard Cards Grid -->
+                    <div class="dashboard-summary">
+                        <!-- Score / Grade Card -->
+                        <div class="card glass-card grade-card">
+                            <h3>Security Grade</h3>
+                            <div class="grade-circle" id="grade-circle">
+                                <span class="grade-letter" id="grade-letter">-</span>
+                                <span class="grade-score" id="grade-score">0/100</span>
+                            </div>
+                            <p class="grade-description" id="grade-desc">Audited codebase status</p>
+                        </div>
+
+                        <!-- Statistics / Info Card -->
+                        <div class="card glass-card stats-card">
+                            <h3>Scan Performance</h3>
+                            <div class="stat-items">
+                                <div class="stat-item">
+                                    <span class="stat-val" id="stat-time">0.00s</span>
+                                    <span class="stat-lbl">Duration</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-val" id="stat-vulnerabilities">0</span>
+                                    <span class="stat-lbl">Issues Found</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-val" id="stat-mode">Static</span>
+                                    <span class="stat-lbl">Verification Mode</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Severity Counts -->
+                        <div class="card glass-card severities-card">
+                            <h3>Severity Breakdown</h3>
+                            <div class="sev-grid">
+                                <div class="sev-count-box critical" data-severity="CRITICAL">
+                                    <span class="sev-lbl">🚨 Critical</span>
+                                    <span class="sev-count" id="count-critical">0</span>
+                                </div>
+                                <div class="sev-count-box high" data-severity="HIGH">
+                                    <span class="sev-lbl">🔴 High</span>
+                                    <span class="sev-count" id="count-high">0</span>
+                                </div>
+                                <div class="sev-count-box medium" data-severity="MEDIUM">
+                                    <span class="sev-lbl">🟡 Medium</span>
+                                    <span class="sev-count" id="count-medium">0</span>
+                                </div>
+                                <div class="sev-count-box low" data-severity="LOW">
+                                    <span class="sev-lbl">🔵 Low</span>
+                                    <span class="sev-count" id="count-low">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Tabs -->
+                    <div class="results-tabs-wrapper">
+                        <div class="tabs">
+                            <button class="tab-btn active" data-tab="findings-tab">Findings Dashboard</button>
+                            <button class="tab-btn" data-tab="report-tab">Raw Markdown Report</button>
+                        </div>
+                    </div>
+
+                    <!-- Tab Contents -->
+                    <div class="tab-content active" id="findings-tab">
+                        <!-- Filters and Search -->
+                        <div class="table-controls">
+                            <div class="search-box">
+                                <input type="text" id="finding-search" placeholder="Search findings, files, categories...">
+                            </div>
+                            <div class="filter-buttons">
+                                <button class="filter-btn active" data-severity="ALL">All Severities</button>
+                                <button class="filter-btn text-red" data-severity="CRITICAL">Critical</button>
+                                <button class="filter-btn text-orange" data-severity="HIGH">High</button>
+                                <button class="filter-btn text-yellow" data-severity="MEDIUM">Medium</button>
+                                <button class="filter-btn text-blue" data-severity="LOW">Low</button>
+                            </div>
+                        </div>
+
+                        <!-- Findings List Grid -->
+                        <div class="findings-container">
+                            <div class="findings-header-row">
+                                <div class="col-file">File Path</div>
+                                <div class="col-category">Category</div>
+                                <div class="col-severity">Severity</div>
+                                <div class="col-msg">Vulnerability Message</div>
+                                <div class="col-adk">ADK Verified</div>
+                            </div>
+                            <div class="findings-list" id="findings-list-wrapper">
+                                <!-- Dynamically populated -->
+                            </div>
+                            <div class="findings-empty hidden" id="findings-empty-msg">
+                                <p>🎉 No findings match the filter criteria!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Raw Markdown Report Tab -->
+                    <div class="tab-content" id="report-tab">
+                        <div class="card glass-card report-preview-card">
+                            <div class="report-header">
+                                <h4>trustforge_report.md</h4>
+                                <button class="btn btn-secondary btn-small" id="copy-report-btn">Copy to Clipboard</button>
+                            </div>
+                            <pre class="markdown-body" id="raw-markdown-content"></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Right Slide-out Details Drawer (Glassmorphic) -->
+        <div class="details-drawer-overlay hidden" id="drawer-overlay"></div>
+        <aside class="details-drawer hidden" id="details-drawer">
+            <div class="drawer-header">
+                <h3>Vulnerability Details</h3>
+                <button class="close-drawer-btn" id="close-drawer-btn">&times;</button>
+            </div>
+            <div class="drawer-content" id="drawer-content-body">
+                <!-- Dynamically populated -->
+            </div>
+        </aside>
+    </div>
+
+    <!-- JavaScript Bundle -->
+    <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+flask==3.0.0
+flask-cors==4.0.0
+# VULNERABILITY: Deprecated and insecure pycrypto library
+pycrypto==2.6.1
+# VULNERABILITY: Hallucinated python library
+google-generativeai-helper-utils==0.1.2
+requests==2.25.0
